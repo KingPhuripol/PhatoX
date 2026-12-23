@@ -24,7 +24,9 @@ SmartMed lab, KMUTT
 </div>
 
 > [!IMPORTANT]
-> **Real:** the workflow from gross photo to verdict, the quality gate, AI region ranking, the pathologist's decisions, the operating room (OR) board and the audit log.
+> **Real:** the workflow from gross photo to verdict, the quality gate, region ranking, the pathologist's decisions, the operating room (OR) board and the audit log.
+>
+> **How regions are ranked:** on the slide-free images in this demo, regions are ordered by measured nuclear stain density, not by an AI model. The CONCH model scores tissue only on images like the H&E slides it was checked on.
 >
 > **Demo:** the instrument feed is simulated with public images. PhatoX has no imager and has not imaged any tissue. No pathologist has labelled any slide. It is not a diagnostic device, and the AI never sends a verdict.
 
@@ -34,7 +36,7 @@ SmartMed lab, KMUTT
 
 ## Why it matters
 
-During an operation, the surgeon waits while tissue is prepared and read. Slide-free imaging skips cutting the tissue, and AI can suggest where to look first. PhatoX is the software between the two. It takes an image, ranks regions for review, and shows the pathologist's verdict in the operating room.
+During an operation, the surgeon waits while tissue is prepared and read. Slide-free imaging skips cutting the tissue, and software can suggest where to look first. PhatoX is the software between the two. It takes an image, ranks regions for review, and shows the pathologist's verdict in the operating room.
 
 ## Workflow
 
@@ -44,7 +46,7 @@ During an operation, the surgeon waits while tissue is prepared and read. Slide-
 | Mark area | The area to image is marked on the photo | Working |
 | Instrument image | The imager sends its image to the case | Simulated with public images |
 | Pseudo-H&E | The image is recoloured to look like an H&E slide | Working. Not validated against cut sections |
-| AI analysis | Image quality is checked and regions are ranked | Working. Not validated by a pathologist |
+| Analysis | Image quality is checked and regions are ranked, by stain density on slide-free images | Working. Not validated by a pathologist |
 | Review | The pathologist accepts, edits or rejects each region | Working, every decision is logged |
 | Verdict | Positive, negative or deferred to permanent section | Working. Sent only by the pathologist |
 | OR board | The surgeon sees the stage and the verdict | Working. It never shows an AI finding |
@@ -93,6 +95,7 @@ flowchart LR
 | Grossing, review, verdict, OR board, audit log | Working software | Cases are built from public images |
 | Instrument feed | The inbox and how images arrive | The images are public, not from a PhatoX imager |
 | Pseudo-H&E | A fixed colour transform | Tested only on input simulated from cut slides |
+| Region order on slide-free images | Measured nuclear stain density | Not a model output, and names no tissue |
 | Tissue classes | CONCH model weights, run locally | Not calibrated, and hidden on slide-free images |
 | Segmentation, mutation prediction, recurrence risk | | Not built |
 
@@ -109,7 +112,16 @@ All results use public data. None of them is a clinical performance claim.
 | Time per slide with the model | median 39 s | One laptop |
 | Pseudo-H&E on simulated input | tumour AUROC falls from 0.948 to 0.937 | Simulated from cut H&E, not real slide-free images |
 
-A test on public lymph-node slides (CAMELYON16) was inconclusive.
+### On another organ
+
+The tumour scores were built for bile duct cancer. We also ran them, unchanged, on 20 public lymph-node slides with and without breast cancer (CAMELYON16, 16 tumour and 4 normal).
+
+| Score | Tile AUROC (95% CI) | Top tile lands on tumour, 13 slides | Slide AUROC (95% CI) |
+|---|---|---|---|
+| CONCH without training | 0.977 (0.949 to 0.996) | 77% | 0.92 (0.78 to 1.00) |
+| Our trained score | 0.915 (0.806 to 0.993) | 69% | 0.73 (0.50 to 0.95) |
+
+Chance for the top tile is 26%. By the rule set before the test, the trained score transfers to this organ, but it does worse than the untrained model, so it stays off. A first look at 8 of these slides was inconclusive, so this is a second look, on one centre's slides.
 
 ## Limits
 
